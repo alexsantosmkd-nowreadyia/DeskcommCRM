@@ -681,14 +681,6 @@ export function montarDadosDeAbordagem(
 }
 
 /**
- * A linha que o modo `agente` acrescenta à instrução: o roteiro do PRÓPRIO agente (que já
- * abre o `system`) passa a ser a referência principal. Só entra nesse modo, para que o modo
- * `estrategia` continue byte a byte o de antes.
- */
-export const LINHA_DA_FONTE_AGENTE =
-  "Use o roteiro de abordagem das suas próprias instruções (acima) como referência principal desta mensagem. Não use ângulo de auditoria de site.";
-
-/**
  * INSTRUÇÃO e DADOS da primeira mensagem — a decisão única que o envio (`worker.ts`) e a
  * prévia (`previa-gerar.ts`) chamam, para o par tela×envio não divergir.
  *
@@ -696,9 +688,11 @@ export const LINHA_DA_FONTE_AGENTE =
  *   e sem rascunho (o de sempre).
  * - Sem ficha digital (`usaFichaDigital`, #4829): sem estratégia, sem os fatos da ficha e
  *   sem rascunho guardado.
- * - `fonte_da_abordagem = "agente"`: sem estratégia e sem `Auditoria`/`Detalhe`, com a linha
- *   que põe o roteiro do agente na frente. A moldura fria (transparência, uma pergunta por
- *   vez, critérios), a voz e o rascunho guardado continuam.
+ * - `fonte_da_abordagem = "agente"`: sem estratégia e sem `Auditoria`/`Detalhe`. NÃO acrescenta
+ *   nenhuma linha à instrução: a que mandava "usar o roteiro de abordagem das suas instruções"
+ *   fazia o modelo misturar a abertura da etapa E2 com a saudação e foi removida (16/11/2026).
+ *   A moldura fria (transparência, uma pergunta por vez, critérios), a voz e o rascunho
+ *   guardado continuam.
  * - `fonte_da_abordagem = "estrategia"` (ou ausente) com a ficha ligada: exatamente o que era.
  *
  * `comContextoDaEquipe` e `semFichaDigital` voltam junto porque `gerarAbordagemDeFormulario`
@@ -744,6 +738,5 @@ export function entradasDaAbordagem(args: {
     soCumprimenta,
     comContextoDaEquipe,
   );
-  const instrucao = peloAgente ? `${instrucaoBase}\n${LINHA_DA_FONTE_AGENTE}` : instrucaoBase;
-  return { instrucao, dados, comContextoDaEquipe, semFichaDigital };
+  return { instrucao: instrucaoBase, dados, comContextoDaEquipe, semFichaDigital };
 }
