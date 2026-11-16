@@ -25,6 +25,14 @@ describe("pausarCampanha", () => {
     expect(params).toEqual([ORG, ID]);
   });
 
+  it("a campanha que a janela de horário pausou também é pausada à mão, e a marca sai", async () => {
+    const p = pool({ rows: [{ id: ID }] });
+    await expect(pausarCampanha(ORG, ID, p)).resolves.toEqual({ paused: true });
+    const [sql] = p.query.mock.calls[0] as unknown as [string];
+    expect(sql).toContain("status='paused' and pausada_pela_janela");
+    expect(sql).toContain("pausada_pela_janela=false");
+  });
+
   it("repetição depois de a primeira ter chegado ao banco: já pausada conta como pausada", async () => {
     const p = pool({ rows: [] }, { rows: [{ status: "paused" }] });
     await expect(pausarCampanha(ORG, ID, p)).resolves.toEqual({ paused: true, ja_estava: true });

@@ -52,8 +52,13 @@ export async function pausarCampanha(
   pool: Pick<pg.Pool, "query"> = poolDaPausa(),
 ): Promise<{ paused: true; ja_estava?: true }> {
   try {
+    // #4830/#4847 (oficial): aceita TAMBÉM a campanha que a janela de horário
+    // pausou (`status='paused'` com a marca), gravando `pausada_pela_janela=false`
+    // — senão o tick a retoma no dia seguinte. O `SET` lê o valor ANTIGO da linha:
+    // o motivo da pausa automática só é limpo nesse caso; a pausa de uma
+    // `running` mantém o erro anterior.
     const mudou = await pool.query(
-      "update prospecting_campaigns set status='paused',updated_at=now() where organization_id=$1 and id=$2 and status='running' returning id",
+      "update prospecting_campaigns set status='paused',pausada_pela_janela=false,error=case when status='paused' and pausada_pela_janela then null else error end,updated_at=now() where organization_id=$1 and id=$2 and (status='running' or (status='paused' and pausada_pela_janela)) returning id",
       [organizationId, campaignId],
     );
     if (mudou.rows.length) return { paused: true };

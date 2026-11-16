@@ -28,6 +28,17 @@ vi.mock("@/lib/logger", () => ({
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({}) }));
 vi.mock("@/lib/agent-engine/db/request-pool", () => ({ getRequestPool: deps.pool }));
+// A pausa roda num pool PRÓPRIO (lib/prospecting/pausa.ts). Aqui o código REAL
+// dela roda sobre o mesmo banco simulado da rota, para os casos A1/A2 medirem o
+// UPDATE de verdade.
+vi.mock("@/lib/prospecting/pausa", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/prospecting/pausa")>();
+  return {
+    ...real,
+    pausarCampanha: (org: string, id: string) =>
+      real.pausarCampanha(org, id, deps.pool() as never),
+  };
+});
 vi.mock("@/lib/ai/dispatcher/rate-limit", () => ({ checkRateLimit: deps.checkRateLimit }));
 vi.mock("@/lib/mcp/auth", async () => {
   const actual = await vi.importActual<typeof import("@/lib/mcp/auth")>("@/lib/mcp/auth");
