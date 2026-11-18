@@ -20,7 +20,7 @@ import { janelaDaCampanhaSchema } from "./janela-da-campanha";
  * contrário. Sem `.default()`: no ajuste, valor omitido é erro, não "volta para
  * 10 sem avisar".
  */
-const LIMITE_DIARIO = z.number().int().min(1).max(50);
+const LIMITE_DIARIO = z.number().int().min(1).max(1000);
 const INTERVALO_MINUTOS = z.number().int().min(5).max(1440);
 
 /**
