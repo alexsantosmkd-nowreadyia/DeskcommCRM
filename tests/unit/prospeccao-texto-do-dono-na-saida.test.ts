@@ -1,4 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as Rodape from "@/lib/prospecting/rodape-de-saida";
+
+// Nesta instalação a prospecção NÃO oferece a saída (OFERECE_SAIDA_NA_PROSPECCAO = false,
+// rodape-de-saida.ts). Este arquivo mede o COMPORTAMENTO da saída, então a liga aqui:
+// assim a prova continua de pé e voltar ao oficial é trocar a constante.
+vi.mock("@/lib/prospecting/rodape-de-saida", async (importOriginal) => ({
+  ...(await importOriginal<typeof Rodape>()),
+  OFERECE_SAIDA_NA_PROSPECCAO: true,
+}));
 import fs from "node:fs";
 import path from "node:path";
 

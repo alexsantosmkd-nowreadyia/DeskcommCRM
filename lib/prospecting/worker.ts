@@ -772,7 +772,9 @@ export async function sendNextCandidate(
     // `second_message` ela nunca receberia a saída. O que não saiu fica na
     // conversa (a bolha marcada `failed`) e na trilha (`bubbles_sent`).
     const abordou = entregues > 0;
-    const ehPrimeira = cfg.exit_offer === "first_message";
+    // `exit_offered_at` diz que a saída FOI oferecida: com o oferecimento desligado
+    // nesta instalação (OFERECE_SAIDA_NA_PROSPECCAO), nada foi oferecido e nada se grava.
+    const ehPrimeira = OFERECE_SAIDA_NA_PROSPECCAO && cfg.exit_offer === "first_message";
     await db.query(
       `update prospecting_candidates set status=$3,
         automatic_sends = case when $3 = 'sent' then 1 else automatic_sends end,

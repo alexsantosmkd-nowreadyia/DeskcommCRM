@@ -1,4 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as Rodape from "@/lib/prospecting/rodape-de-saida";
+
+// Nesta instalação a prospecção NÃO oferece a saída (OFERECE_SAIDA_NA_PROSPECCAO = false,
+// rodape-de-saida.ts). Este arquivo mede o COMPORTAMENTO da saída, então a liga aqui:
+// assim a prova continua de pé e voltar ao oficial é trocar a constante.
+const saida = vi.hoisted(() => ({ oferece: true }));
+vi.mock("@/lib/prospecting/rodape-de-saida", async (importOriginal) => ({
+  ...(await importOriginal<typeof Rodape>()),
+  get OFERECE_SAIDA_NA_PROSPECCAO() {
+    return saida.oferece;
+  },
+}));
 const mocks = vi.hoisted(() => ({
   generate: vi.fn(),
   send: vi.fn(),
@@ -390,6 +402,21 @@ describe("gradual outreach", () => {
     await sendNextCandidate({} as never, db as never, {} as never, campaign);
     const body = mocks.send.mock.calls[0]?.[2]?.body as string;
     expect(body).toContain("PARAR");
+  });
+
+  it("DECISÃO DO DONO (OFERECE_SAIDA_NA_PROSPECCAO=false): a 1ª mensagem sai SEM a saída, mesmo em first_message", async () => {
+    saida.oferece = false;
+    try {
+      const db = database();
+      await sendNextCandidate({} as never, db as never, {} as never, campaign);
+      const body = mocks.send.mock.calls[0]?.[2]?.body as string;
+      expect(body).toBeTruthy();
+      expect(body).not.toContain("PARAR");
+      // Sem oferecer, nada é reservado: `exit_offered_at` não é gravado neste envio.
+      expect(db.query.mock.calls.some(([q]) => String(q).includes("and true then now()"))).toBe(false);
+    } finally {
+      saida.oferece = true;
+    }
   });
 
   it("modo second_message: corpo é o texto cru (sem PARAR) e a instrução traz a frase sem oferta", async () => {

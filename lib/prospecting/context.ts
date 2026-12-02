@@ -1,5 +1,6 @@
 import type { Queryable } from "@/lib/agent-engine/queue/queue";
 import { ROTULOS_DAS_OFERTAS, campaignConfigSchema } from "./schema";
+import { OFERECE_SAIDA_NA_PROSPECCAO } from "./rodape-de-saida";
 
 /** Trusted operator criteria; scraped websites never become system instructions. */
 export async function prospectingConversationContext(
@@ -32,7 +33,10 @@ export async function prospectingConversationContext(
   // Nos modos atrasados, enquanto a saída ainda não foi oferecida, a abertura
   // não é comercial: só cumprimente e confirme o contato. A instrução de saída
   // é acrescida pelo sistema na mensagem certa — o agente não a escreve.
+  // Com o oferecimento desligado (OFERECE_SAIDA_NA_PROSPECCAO), `exit_offered_at` nunca é
+  // gravado: sem este gate a trava valeria para sempre e a campanha jamais chegaria à proposta.
   if (
+    OFERECE_SAIDA_NA_PROSPECCAO &&
     linha &&
     c.exit_offer === "second_message" &&
     linha.exit_offered_at === null
