@@ -15,6 +15,7 @@ import type { ChannelSendResult } from "@/lib/agent-engine/channel-adapter";
 import type { Queryable } from "@/lib/agent-engine/queue/queue";
 import {
   comSaida,
+  OFERECE_SAIDA_NA_PROSPECCAO,
   rodapeDeSaida,
   temSaida,
   textoDaSaidaEfetivo,
@@ -279,6 +280,9 @@ export async function enviarComSaidaConfiguravel(
   corpo: string,
   enviar: (corpo: string) => Promise<ChannelSendResult>,
 ): Promise<ChannelSendResult> {
+  // Desligado nesta instalação (ver OFERECE_SAIDA_NA_PROSPECCAO): não conta, não
+  // reserva e não cola a saída — o corpo sai como o modelo ou o passo o escreveu.
+  if (!OFERECE_SAIDA_NA_PROSPECCAO) return enviar(corpo);
   const { db, organizationId, conversationId, via, mensagem } = opcoes;
   let r: ContagemSaida | null = null;
   if (conversationId) {

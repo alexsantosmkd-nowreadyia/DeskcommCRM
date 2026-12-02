@@ -75,9 +75,10 @@ describe("a ação adjust_pace aceita só o ritmo", () => {
     const tenta = (daily_limit: number, interval_minutes: number) =>
       prospectingInputSchema.safeParse({ ...valido, daily_limit, interval_minutes }).success;
     expect(tenta(1, 5)).toBe(true);
-    expect(tenta(50, 1440)).toBe(true);
+    // Teto de 1000 por dia nesta instalação (o oficial é 50): ver o commit 0eb478196.
+    expect(tenta(1000, 1440)).toBe(true);
     expect(tenta(0, 20)).toBe(false);
-    expect(tenta(51, 20)).toBe(false);
+    expect(tenta(1001, 20)).toBe(false);
     expect(tenta(10, 4)).toBe(false);
     expect(tenta(10, 1441)).toBe(false);
     expect(tenta(5.5, 20)).toBe(false);

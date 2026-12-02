@@ -14,7 +14,7 @@ import { gerarAbordagemDeFormulario } from "@/lib/agent-engine/agent/abordagem-d
 import { horarioDeEnvio } from "./horario-do-contato";
 import { llmEdgeConfigFromEnv } from "@/lib/agent-engine/edge/llm/credentials";
 import { assertServiceBoundarySupabase } from "@/lib/atendimento/origem";
-import { comSaida } from "./rodape-de-saida";
+import { comSaida, OFERECE_SAIDA_NA_PROSPECCAO } from "./rodape-de-saida";
 import { splitForSend } from "@/lib/agent-engine/agent/split-message";
 import type { Message } from "@/lib/types/messaging";
 import {
@@ -572,7 +572,7 @@ export async function sendNextCandidate(
       });
     const comMidia = cfg.midia_da_abordagem != null && !midiaOmitidaPeloTeto;
     const folgaDaSaida =
-      comMidia && cfg.exit_offer === "first_message"
+      OFERECE_SAIDA_NA_PROSPECCAO && comMidia && cfg.exit_offer === "first_message"
         ? comSaida("", locale, cfg.texto_da_saida).length
         : 0;
     const tetoDaBolha = comMidia
@@ -601,7 +601,9 @@ export async function sendNextCandidate(
     // vazio cai na frase padrão de sempre, e texto sem a palavra que o detector
     // reconhece é trocado pelo padrão em `rodape-de-saida.ts` — a saída não pode
     // depender da redação ter dado certo.
-    if (cfg.exit_offer === "first_message") baloes[0] = comSaida(baloes[0]!, locale, cfg.texto_da_saida);
+    // Desligado nesta instalação: ver OFERECE_SAIDA_NA_PROSPECCAO em rodape-de-saida.ts.
+    if (OFERECE_SAIDA_NA_PROSPECCAO && cfg.exit_offer === "first_message")
+      baloes[0] = comSaida(baloes[0]!, locale, cfg.texto_da_saida);
     // A MÍDIA VAI JUNTO DA PRIMEIRA BOLHA — e é a MESMA mensagem física, não uma
     // segunda logo antes dela. Três razões, todas medidas no caminho que já
     // existe:

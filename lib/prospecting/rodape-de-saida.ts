@@ -60,6 +60,20 @@ function raiz(locale: string | null | undefined): string {
 }
 
 /**
+ * DECISÃO DESTA INSTALAÇÃO (Archon, 02/12/2026): as mensagens da prospecção NÃO
+ * oferecem a saída ("responda PARAR") — nem na 1ª mensagem nem na 2ª, seja ela
+ * do agente ou de um follow-up. O dono escolheu isso sabendo o custo: sem a
+ * saída oferecida, quem não quer receber tende a "Denunciar spam".
+ *
+ * Só o OFERECIMENTO sai. A detecção do pedido de parar (`lib/opt-out/deteccao.ts`)
+ * continua inteira: quem responder PARAR, SAIR etc. é bloqueado como sempre.
+ *
+ * Os módulos ficam, para a volta ser trocar esta constante: `worker.ts` (1ª
+ * mensagem), `saida-configuravel.ts` (2ª) e a tela da campanha leem daqui.
+ */
+export const OFERECE_SAIDA_NA_PROSPECCAO: boolean = false;
+
+/**
  * A palavra de saída para este idioma, garantida como reconhecível.
  *
  * Se o detector deixar de reconhecê-la, isto LANÇA em vez de mandar uma

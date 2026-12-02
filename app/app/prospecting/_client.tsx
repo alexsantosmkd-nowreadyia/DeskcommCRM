@@ -14,6 +14,7 @@ import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
 import { useT } from "@/hooks/i18n/useT";
 import {
+  OFERECE_SAIDA_NA_PROSPECCAO,
   problemaNoTextoDaSaidaNoIdioma,
   rodapeDeSaida,
   TAMANHO_MAXIMO_DO_TEXTO_DA_SAIDA,
@@ -2627,6 +2628,8 @@ export function ProspectingClient() {
                               </span>
                             </label>
                           </fieldset>
+                          {/* Desligado nesta instalação: ver OFERECE_SAIDA_NA_PROSPECCAO (rodape-de-saida.ts). */}
+                          {OFERECE_SAIDA_NA_PROSPECCAO && (
                           <fieldset className="space-y-2">
                             <legend className="text-sm font-medium">
                               {t("Quando oferecer a opção de parar de receber")}
@@ -2705,6 +2708,7 @@ export function ProspectingClient() {
                               )}
                             </div>
                           </fieldset>
+                          )}
                           <fieldset className="space-y-2">
                             <legend className="text-sm font-medium">
                               {t("De onde vem a primeira mensagem")}
@@ -2842,7 +2846,7 @@ export function ProspectingClient() {
                             !agents.length ||
                             !data?.channels.some((c) => c.status === "WORKING") ||
                             etiquetasComProblema !== null ||
-                            problemaDoTextoDaSaida !== null ||
+                            (OFERECE_SAIDA_NA_PROSPECCAO && problemaDoTextoDaSaida !== null) ||
                             janelaInvalida
                           }
                         >
@@ -3136,7 +3140,8 @@ export function ProspectingClient() {
                                 </p>
                               )}
                               {/* Só quem já recebeu a 1ª mensagem: o worker grava automatic_sends=1 quando ela sai. */}
-                              {campaign?.config?.exit_offer === "second_message" &&
+                              {OFERECE_SAIDA_NA_PROSPECCAO &&
+                                campaign?.config?.exit_offer === "second_message" &&
                                 (c.automatic_sends ?? 0) > 0 && (
                                 <p className="mt-1 text-xs text-muted-foreground">
                                   {c.exit_offered_at
