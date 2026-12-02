@@ -464,7 +464,7 @@ export async function sendNextCandidate(
     // que a prévia chama. A prévia guardada só entra se for da MESMA fonte e do texto
     // ATUAL da campanha (`briefing_editado_em`).
     const fonte = cfg.fonte_da_abordagem ?? "estrategia";
-    const { instrucao, dados, comContextoDaEquipe, semFichaDigital } = entradasDaAbordagem({
+    const { instrucao, dados, comContextoDaEquipe, semFichaDigital, instrucaoManda } = entradasDaAbordagem({
       config: cfg,
       data: p.data,
       site,
@@ -485,6 +485,7 @@ export async function sendNextCandidate(
       dados,
       comContextoDaEquipe,
       semFichaDigital,
+      instrucaoManda,
     });
     if (!generated.ok)
       // DO CANDIDATO: o modelo não produziu texto para ESTES dados.

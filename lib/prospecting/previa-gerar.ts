@@ -103,7 +103,7 @@ export async function gerarPreviaDoCandidato(
       })
     : null;
   // A prévia gera DO ZERO: sem rascunho guardado (ver o cabeçalho).
-  const { instrucao, dados, comContextoDaEquipe, semFichaDigital } = entradasDaAbordagem({
+  const { instrucao, dados, comContextoDaEquipe, semFichaDigital, instrucaoManda } = entradasDaAbordagem({
     config: cfg.data,
     data: linha.data,
     site,
@@ -122,6 +122,7 @@ export async function gerarPreviaDoCandidato(
     dados,
     comContextoDaEquipe,
     semFichaDigital,
+    instrucaoManda,
   });
   if (!gerado.ok) return { ok: false, motivo: "ia_falhou", detalhe: gerado.reason };
 

@@ -164,6 +164,16 @@ describe("entradasDaAbordagem — modo `agente`", () => {
   });
 });
 
+describe("entradasDaAbordagem — instrucaoManda", () => {
+  it("`instrucaoManda` é true só no modo agente", () => {
+    expect(
+      entradasDaAbordagem(base({ config: { instruction: INSTRUCAO, qualification: QUALIFICACAO, fonte_da_abordagem: "agente" } }))
+        .instrucaoManda,
+    ).toBe(true);
+    expect(entradasDaAbordagem(base()).instrucaoManda).toBe(false);
+  });
+});
+
 describe("entradasDaAbordagem — sem ficha digital (#4829)", () => {
   const semFicha = { instruction: INSTRUCAO, qualification: QUALIFICACAO, usar_ficha_digital: false };
 

@@ -716,6 +716,7 @@ export function entradasDaAbordagem(args: {
   dados: Record<string, string>;
   comContextoDaEquipe: boolean;
   semFichaDigital: boolean;
+  instrucaoManda: boolean;
 } {
   const soCumprimenta = (args.config.exit_offer ?? "first_message") !== "first_message";
   const peloAgente = args.config.fonte_da_abordagem === "agente";
@@ -738,5 +739,7 @@ export function entradasDaAbordagem(args: {
     soCumprimenta,
     comContextoDaEquipe,
   );
-  return { instrucao: instrucaoBase, dados, comContextoDaEquipe, semFichaDigital };
+  // No modo agente a instrução do operador manda no conteúdo da 1ª mensagem: `blocoDeModo`
+  // tira as regras que mandam "se apresente" e "termine com pergunta".
+  return { instrucao: instrucaoBase, dados, comContextoDaEquipe, semFichaDigital, instrucaoManda: peloAgente };
 }

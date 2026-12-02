@@ -88,6 +88,11 @@ export interface AbordagemDeFormularioInput {
    * Ausente = desligado, byte a byte o de antes.
    */
   semFichaDigital?: boolean;
+  /**
+   * Só `prospeccao_fria`, campanha em "Prompt do agente": a instrução do operador define
+   * o conteúdo da 1ª mensagem (ver `blocoDeModo`). Ausente = desligado, byte a byte o de antes.
+   */
+  instrucaoManda?: boolean;
 }
 
 export type AbordagemDeFormularioResult =
@@ -180,7 +185,7 @@ export function blocoDeModo(
   origem: OrigemDaAbordagem,
   nonce: string,
   instrucao: string,
-  opcoes: { comContextoDaEquipe?: boolean; semFichaDigital?: boolean } = {},
+  opcoes: { comContextoDaEquipe?: boolean; semFichaDigital?: boolean; instrucaoManda?: boolean } = {},
 ): string {
   // CONTEXTO DA EQUIPE (planilha de prospecção): só no ramo frio, e só quando os dados
   // trazem algum campo escrito pela equipe. Aqui sobe ao `system` apenas TEXTO FIXO
@@ -294,7 +299,18 @@ export function blocoDeModo(
       "- Termine com UMA pergunta aberta e fácil de recusar, para ela ter o que responder.",
     ],
   };
-  const regras = REGRAS[origem];
+  // `instrucaoManda` (campanha em "Prompt do agente"): a instrução do operador define o
+  // que a 1ª mensagem diz. As duas regras que MANDAM o conteúdo ("diga quem é você",
+  // "termine com UMA pergunta") brigavam com um "envie só a saudação" e o modelo ora
+  // obedecia a instrução, ora a regra (medido 16/11/2026: 3 de 4 saíram longas). Saem só
+  // elas; as que impedem inventar familiaridade ou preenchimento ficam.
+  const regras =
+    opcoes.instrucaoManda === true && origem === "prospeccao_fria"
+      ? [
+          "- O que esta primeira mensagem diz é definido pela instrução abaixo, e ela manda: se pedir só uma saudação, envie SÓ a saudação (sem se apresentar, sem oferta, sem pergunta). Se pedir mais, siga-a.",
+          ...REGRAS.prospeccao_fria.slice(1, -1),
+        ]
+      : REGRAS[origem];
 
   // O delimitador protege contra injeção nos DOIS casos; o que muda é de onde o
   // texto veio. Chamar de "campos do formulário" o que foi raspado de um mapa
@@ -357,7 +373,7 @@ export async function gerarAbordagemDeFormulario(
   // chamou deu a `instrucaoDeAbordagemFria` (`temContextoDaEquipe` sobre ESTES dados).
   const comContextoDaEquipe =
     input.origemDaAbordagem === 'prospeccao_fria' && input.comContextoDaEquipe === true;
-  const system = `${agent.systemPrompt}\n\n${blocoDeModo(input.origemDaAbordagem, nonce, input.instrucao, { comContextoDaEquipe, semFichaDigital: input.semFichaDigital === true })}${avisoDaTentativaBarrada}`;
+  const system = `${agent.systemPrompt}\n\n${blocoDeModo(input.origemDaAbordagem, nonce, input.instrucao, { comContextoDaEquipe, semFichaDigital: input.semFichaDigital === true, instrucaoManda: input.instrucaoManda === true })}${avisoDaTentativaBarrada}`;
 
   // A mensagem do usuário carrega SÓ conteúdo — nada aqui tem autoridade.
   // `origem` é o nome da fonte, escrito por quem administra o CRM, mas entra no
